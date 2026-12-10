@@ -59,6 +59,52 @@ Usar **Shared Database + Shared Schema**: una sola base PostgreSQL con una colum
 
 ---
 
+## ADR-002 — Aplicar migraciones EF Core automáticamente al arranque
+
+**Estado:** Aceptada
+**Fecha:** 2026-12-10
+
+### Contexto
+Las migraciones se aplicaban a mano con `dotnet ef database update`, lo que exige
+acceso a una terminal con la connection string de producción. El objetivo es
+desplegar (Render) sin ese paso manual: que el backend lleve el esquema al día
+por sí mismo.
+
+### Decisión
+En el arranque (`Program.cs`), antes del seeder, aplicar las migraciones
+pendientes con `Database.MigrateAsync()`. Corre en **todos los entornos**. Orden:
+migraciones primero, seeder después (el seeder puebla tablas que las migraciones
+crean). Si la migración falla, se loguea y la app **no arranca** (fail-fast):
+preferible a levantar con el esquema a medias.
+
+### Alternativa descartada
+Seguir aplicando las migraciones **manualmente** antes de cada deploy. Descartada
+porque obliga a tener a mano la connection string de producción y a recordar el
+paso en cada release; es el error operativo más fácil de cometer.
+(También se descartó `EnsureCreated()`: crea el esquema sin historial de
+migraciones y es incompatible con el flujo de migraciones.)
+
+### Por qué
+- Deploy reproducible y sin pasos manuales: el esquema queda al día solo.
+- `Migrate()` es idempotente: aplica solo las migraciones pendientes ya
+  generadas; si no hay ninguna, no hace nada.
+- Fail-fast evita el peor caso: la app sirviendo tráfico contra un esquema
+  inconsistente.
+
+### Consecuencias
+- **Supone UNA sola instancia del backend.** Hoy Render corre una sola instancia,
+  así que no hay dos procesos migrando a la vez. **Si en el futuro se escala a
+  múltiples réplicas, hay que revisar esta decisión**: dos instancias arrancando
+  en paralelo podrían intentar migrar simultáneamente. Mitigaciones posibles
+  entonces: lock de migración, un job/initContainer de migración separado del
+  arranque, o migrar en el pipeline de deploy.
+- El control de calidad **no** se delega al arranque: sigue estando en la
+  **revisión de cada migración antes de mergear**. El arranque solo ejecuta lo
+  que ya fue revisado y mergeado.
+- El usuario de base de datos del entorno necesita permisos de DDL.
+
+---
+
 > Próximos ADRs candidatos (decisiones ya tomadas con alternativa real, conviene
 > registrarlas cuando se confirmen contra el código):
 > - Stack .NET 8 sobre Node.js para el core.

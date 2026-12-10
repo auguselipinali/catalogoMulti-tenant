@@ -193,9 +193,16 @@ Esto matchea la connection string de desarrollo configurada en
 `CatalogoMultiTenant.WebApi` en versión `8.0.x`. Versiones más nuevas (9.x, 10.x)
 apuntan a `net9.0`/`net10.0` y son incompatibles con este proyecto en `net8.0`.
 
-### Aplicar migraciones
+### Migraciones (se aplican solas al arrancar)
 
-Desde la raíz del repositorio:
+Desde el arranque, el backend aplica automáticamente las migraciones EF Core
+pendientes **antes** de sembrar datos (ver `DECISIONS.md`, ADR-002). No hace
+falta correr nada a mano: basta con levantar la API y el esquema queda al día. Si
+una migración falla, la app **no arranca** (fail-fast) y el error queda en los
+logs.
+
+Para aplicar las migraciones **sin** levantar la app (inspeccionar el SQL,
+migrar una base aparte), sigue disponible, desde la raíz del repositorio:
 
 ```bash
 dotnet ef database update \
@@ -212,8 +219,9 @@ dotnet ef database update \
 dotnet run --project src/CatalogoMultiTenant.WebApi
 ```
 
-Al arrancar, el seeder carga automáticamente los tenants de desarrollo (`lore`,
-`nova`) con sus productos de ejemplo.
+Al arrancar, el backend primero aplica las migraciones pendientes y luego el
+seeder carga automáticamente los tenants de desarrollo (`lore`, `nova`) con sus
+productos de ejemplo.
 
 ### Verificación rápida
 
