@@ -24,7 +24,7 @@ public class CreateProductCommandHandler : IRequestHandler<CreateProductCommand,
                 throw new KeyNotFoundException($"Category {categoryId} not found.");
         }
 
-        var product = Product.Create(request.Name, request.Price, request.Description, request.ImageUrl, request.CategoryId);
+        var product = Product.Create(request.Name, request.Price, request.Description, request.ImageUrl, request.CategoryId, request.OutOfStock);
 
         _db.Products.Add(product);
 
