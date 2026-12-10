@@ -31,7 +31,7 @@ public class UpdateProductCommandHandler : IRequestHandler<UpdateProductCommand>
                 throw new KeyNotFoundException($"Category {categoryId} not found.");
         }
 
-        product.Update(request.Name, request.Price, request.Description, request.ImageUrl, request.CategoryId);
+        product.Update(request.Name, request.Price, request.Description, request.ImageUrl, request.CategoryId, request.OutOfStock);
 
         await _db.SaveChangesAsync(cancellationToken);
     }

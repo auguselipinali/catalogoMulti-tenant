@@ -20,7 +20,7 @@ public class GetProductsQueryHandler : IRequestHandler<GetProductsQuery, IReadOn
             from c in gj.DefaultIfEmpty()
             select new ProductDto(
                 p.Id, p.Name, p.Price, p.Description, p.ImageUrl,
-                p.CategoryId, c != null ? c.Name : null);
+                p.CategoryId, c != null ? c.Name : null, p.OutOfStock);
 
         return await query.ToListAsync(cancellationToken);
     }

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 
 namespace CatalogoMultiTenant.Infrastructure;
@@ -47,6 +48,25 @@ public static class DependencyInjection
             });
 
         return services;
+    }
+
+    public static async Task MigrateDatabaseAsync(this IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<AppDbContext>>();
+
+        var pending = (await context.Database.GetPendingMigrationsAsync()).ToList();
+        if (pending.Count == 0)
+        {
+            logger.LogInformation("No pending EF Core migrations; schema is up to date.");
+            return;
+        }
+
+        logger.LogInformation("Applying {Count} pending EF Core migration(s): {Migrations}",
+            pending.Count, string.Join(", ", pending));
+        await context.Database.MigrateAsync();   // idempotent: applies only pending migrations
+        logger.LogInformation("EF Core migrations applied successfully.");
     }
 
     public static async Task SeedDataAsync(this IServiceProvider services, bool includeDemoData)

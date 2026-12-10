@@ -10,10 +10,11 @@ public class Product : TenantedEntity
     public string? Description { get; private set; }
     public string? ImageUrl { get; private set; }
     public Guid? CategoryId { get; private set; }
+    public bool OutOfStock { get; private set; }
 
     private Product() { }
 
-    public static Product Create(string name, decimal price, string? description = null, string? imageUrl = null, Guid? categoryId = null)
+    public static Product Create(string name, decimal price, string? description = null, string? imageUrl = null, Guid? categoryId = null, bool outOfStock = false)
         => new Product
         {
             Id = Guid.NewGuid(),
@@ -21,15 +22,17 @@ public class Product : TenantedEntity
             Price = price,
             Description = description,
             ImageUrl = imageUrl,
-            CategoryId = categoryId
+            CategoryId = categoryId,
+            OutOfStock = outOfStock
         };
 
-    public void Update(string name, decimal price, string? description, string? imageUrl, Guid? categoryId)
+    public void Update(string name, decimal price, string? description, string? imageUrl, Guid? categoryId, bool outOfStock)
     {
         Name = name;
         Price = price;
         Description = description;
         ImageUrl = imageUrl;
         CategoryId = categoryId;
+        OutOfStock = outOfStock;
     }
 }

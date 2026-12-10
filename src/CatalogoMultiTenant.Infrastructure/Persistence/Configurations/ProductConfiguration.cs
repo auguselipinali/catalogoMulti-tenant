@@ -14,6 +14,9 @@ public class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(p => p.Description).HasMaxLength(2000);
         builder.Property(p => p.ImageUrl).HasMaxLength(1000);
 
+        // Explicit column default: existing rows and omitted values are "in stock".
+        builder.Property(p => p.OutOfStock).HasDefaultValue(false);
+
         // Optional FK to Category (no navigation). Same-tenant validation is an
         // application-layer concern handled in the category CRUD increment.
         builder.HasOne<Category>()

@@ -156,3 +156,18 @@ Deploy en Render: cargar ConnectionStrings__DefaultConnection, SEED_ADMIN_PASSWO
 Jwt__SecretKey y Cors__AllowedOrigins como env vars del servicio.
 
 ---
+
+## 2026-12-10 — Stock parte 1 (backend): flag OutOfStock
+
+Flag booleano OutOfStock en Product (NO gestión de cantidades), para mostrar
+productos sin stock en el catálogo. Default false = en stock; al ser bool
+no-nullable, un request que lo omite lo deja en false, así nunca se marca sin
+stock por accidente. Create/Update lo aceptan; CreateProductCommand y
+UpdateProductCommand suman el campo. ProductDto lo expone en el GET público
+/{slug}/products (el panel admin lo recibe por el mismo endpoint).
+ProductConfiguration con HasDefaultValue(false) para que el DEFAULT quede en el
+DDL. Migración AddProductOutOfStock: columna boolean NOT NULL DEFAULT false, las
+filas existentes quedan en stock sin romperse. Precio sin cambios. Build 0/0,
+has-pending-model-changes sin cambios pendientes.
+
+---
